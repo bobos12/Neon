@@ -218,6 +218,11 @@ router.post('/discover', checkPermission('update', 'whatsapp'), validateBody(dis
     }
 
     const numbers = await discoverNumbers(accessToken, { wabaIds: token.wabaIds, businessId });
+    // A saved Business ID from an earlier connection can be unreadable with a
+    // new token (no business_management). Ask for an ID instead of a dead end.
+    if (!numbers.length && !token.wabaIds.length && !req.body.businessId) {
+      return res.json({ token, needsBusinessId: true, numbers: [] });
+    }
     res.json({ token, needsBusinessId: false, numbers });
   } catch (err) {
     handle(res, err);
