@@ -64,9 +64,11 @@ app.set('trust proxy', 1);
 // Don't advertise the framework.
 app.disable('x-powered-by');
 const server = createServer(app);
-const allowedOrigins = new Set([
-  config.frontendUrl,
-]);
+// FRONTEND_URL may list several origins, comma-separated (e.g. a custom domain
+// plus the vercel.app fallback), so the app keeps working if one domain is down.
+const allowedOrigins = new Set(
+  config.frontendUrl.split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean),
+);
 
 export const io = new Server(server, {
   cors: {
